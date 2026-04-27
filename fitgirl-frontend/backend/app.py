@@ -14,9 +14,10 @@ import asyncio
 app = Flask(__name__, static_folder='../frontend', static_url_path='')
 CORS(app)
 
-DATABASE = 'fitgirl.db'
+# Use environment variables for Docker compatibility
+DATABASE = os.environ.get('DATABASE_PATH', 'fitgirl.db')
 BASE_URL = 'https://fitgirl-repacks.site'
-DOWNLOADS_DIR = 'downloads'
+DOWNLOADS_DIR = os.environ.get('DOWNLOADS_DIR', 'downloads')
 
 # Ensure downloads directory exists
 os.makedirs(DOWNLOADS_DIR, exist_ok=True)
