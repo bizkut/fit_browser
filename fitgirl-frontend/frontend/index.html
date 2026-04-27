@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitGirl Repacks Frontend</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0a0a0a;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar - Categories Panel */
+        .sidebar {
+            width: 250px;
+            background-color: #1a1a1a;
+            border-right: 1px solid #333;
+            overflow-y: auto;
+            padding: 20px;
+            flex-shrink: 0;
+        }
+
+        .sidebar h2 {
+            color: #f887ff;
+            margin-bottom: 15px;
+            font-size: 18px;
+            border-bottom: 2px solid #f887ff;
+            padding-bottom: 10px;
+        }
+
+        .category-list {
+            list-style: none;
+        }
+
+        .category-item {
+            padding: 10px 15px;
+            margin: 5px 0;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .category-item:hover {
+            background-color: #2a2a2a;
+            border-color: #f887ff;
+        }
+
+        .category-item.active {
+            background-color: #f887ff;
+            color: #0a0a0a;
+        }
+
+        .category-count {
+            float: right;
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background-color: #1a1a1a;
+            padding: 20px;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #f887ff;
+            font-size: 24px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-box input {
+            padding: 10px 15px;
+            border: 1px solid #333;
+            border-radius: 5px;
+            background-color: #2a2a2a;
+            color: #e0e0e0;
+            width: 300px;
+        }
+
+        .search-box button {
+            padding: 10px 20px;
+            background-color: #f887ff;
+            color: #0a0a0a;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .search-box button:hover {
+            background-color: #d966ff;
+        }
+
+        /* Posts Grid */
+        .posts-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .posts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .post-card {
+            background-color: #1a1a1a;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #333;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .post-card:hover {
+            transform: translateY(-5px);
+            border-color: #f887ff;
+        }
+
+        .post-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background-color: #2a2a2a;
+        }
+
+        .post-info {
+            padding: 15px;
+        }
+
+        .post-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #e0e0e0;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .post-meta {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 10px;
+        }
+
+        .post-excerpt {
+            font-size: 13px;
+            color: #aaa;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Detail Panel */
+        .detail-panel {
+            position: fixed;
+            right: -100%;
+            top: 0;
+            width: 60%;
+            height: 100vh;
+            background-color: #1a1a1a;
+            border-left: 2px solid #f887ff;
+            overflow-y: auto;
+            transition: right 0.3s ease;
+            z-index: 1000;
+            box-shadow: -5px 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .detail-panel.active {
+            right: 0;
+        }
+
+        .detail-header {
+            padding: 20px;
+            background-color: #2a2a2a;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .detail-header h2 {
+            color: #f887ff;
+            font-size: 20px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #e0e0e0;
+            font-size: 28px;
+            cursor: pointer;
+            padding: 5px 10px;
+        }
+
+        .close-btn:hover {
+            color: #f887ff;
+        }
+
+        .detail-content {
+            padding: 20px;
+        }
+
+        .detail-image {
+            width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .detail-body {
+            line-height: 1.6;
+        }
+
+        .detail-body a {
+            color: #f887ff;
+        }
+
+        .detail-body img {
+            max-width: 100%;
+            height: auto;
+            margin: 10px 0;
+        }
+
+        /* Download Section */
+        .download-section {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #2a2a2a;
+            border-radius: 10px;
+            border: 1px solid #333;
+        }
+
+        .download-section h3 {
+            color: #f887ff;
+            margin-bottom: 15px;
+        }
+
+        .download-btn {
+            padding: 15px 30px;
+            background-color: #f887ff;
+            color: #0a0a0a;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+            transition: background-color 0.3s ease;
+        }
+
+        .download-btn:hover:not(:disabled) {
+            background-color: #d966ff;
+        }
+
+        .download-btn:disabled {
+            background-color: #444;
+            color: #888;
+            cursor: not-allowed;
+        }
+
+        .download-status {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #1a1a1a;
+            border-radius: 5px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background-color: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #f887ff;
+            transition: width 0.3s ease;
+        }
+
+        .file-list {
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .file-item {
+            padding: 10px;
+            margin: 5px 0;
+            background-color: #1a1a1a;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .file-status {
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 3px;
+        }
+
+        .file-status.pending {
+            background-color: #ffa500;
+            color: #000;
+        }
+
+        .file-status.downloading {
+            background-color: #2196F3;
+            color: #fff;
+        }
+
+        .file-status.completed {
+            background-color: #4CAF50;
+            color: #fff;
+        }
+
+        .file-status.failed {
+            background-color: #f44336;
+            color: #fff;
+        }
+
+        .download-local-btn {
+            padding: 5px 15px;
+            background-color: #4CAF50;
+            color: #fff;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            text-decoration: none;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid #333;
+            border-top: 3px solid #f887ff;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 50px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .pagination button {
+            padding: 10px 20px;
+            background-color: #2a2a2a;
+            color: #e0e0e0;
+            border: 1px solid #333;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background-color: #f887ff;
+            color: #0a0a0a;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Refresh Button */
+        .refresh-btn {
+            padding: 10px 20px;
+            background-color: #2a2a2a;
+            color: #f887ff;
+            border: 1px solid #f887ff;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .refresh-btn:hover {
+            background-color: #f887ff;
+            color: #0a0a0a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h2>Categories</h2>
+            <ul class="category-list" id="categoryList">
+                <li class="category-item active" data-category="">
+                    All Games
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <h1>FitGirl Repacks</h1>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search games...">
+                    <button onclick="searchGames()">Search</button>
+                    <button class="refresh-btn" onclick="refreshData()">Refresh Data</button>
+                </div>
+            </header>
+
+            <div class="posts-container">
+                <div class="posts-grid" id="postsGrid">
+                    <div class="spinner"></div>
+                </div>
+                <div class="pagination" id="pagination"></div>
+            </div>
+        </main>
+
+        <!-- Detail Panel -->
+        <div class="detail-panel" id="detailPanel">
+            <div class="detail-header">
+                <h2 id="detailTitle">Game Details</h2>
+                <button class="close-btn" onclick="closeDetail()">&times;</button>
+            </div>
+            <div class="detail-content" id="detailContent">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        let currentCategory = '';
+        let currentSearch = '';
+        const itemsPerPage = 20;
+
+        // Load categories on startup
+        async function loadCategories() {
+            try {
+                const response = await fetch('/api/categories');
+                const categories = await response.json();
+                
+                const categoryList = document.getElementById('categoryList');
+                categories.forEach(cat => {
+                    const li = document.createElement('li');
+                    li.className = 'category-item';
+                    li.dataset.category = cat.slug;
+                    li.innerHTML = `${cat.name} <span class="category-count">${cat.count}</span>`;
+                    li.onclick = () => selectCategory(cat.slug, li);
+                    categoryList.appendChild(li);
+                });
+            } catch (error) {
+                console.error('Error loading categories:', error);
+            }
+        }
+
+        // Select category
+        function selectCategory(category, element) {
+            document.querySelectorAll('.category-item').forEach(item => item.classList.remove('active'));
+            element.classList.add('active');
+            currentCategory = category;
+            currentPage = 1;
+            loadPosts();
+        }
+
+        // Load posts
+        async function loadPosts() {
+            const postsGrid = document.getElementById('postsGrid');
+            postsGrid.innerHTML = '<div class="spinner"></div>';
+
+            try {
+                let url = `/api/posts?page=${currentPage}&per_page=${itemsPerPage}`;
+                if (currentCategory) url += `&category=${currentCategory}`;
+                if (currentSearch) url += `&search=${encodeURIComponent(currentSearch)}`;
+
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.posts.length === 0) {
+                    postsGrid.innerHTML = '<p style="text-align:center;padding:40px;">No posts found</p>';
+                    return;
+                }
+
+                postsGrid.innerHTML = data.posts.map(post => `
+                    <div class="post-card" onclick="openDetail(${post.id})">
+                        <img class="post-image" src="${post.featured_image || 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22280%22 height=%22200%22%3E%3Crect fill=%22%232a2a2a%22 width=%22280%22 height=%22200%22/%3E%3Ctext fill=%22%23666%22 x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22%3ENo Image%3C/text%3E%3C/svg%3E'}" alt="${post.title}" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22280%22 height=%22200%22%3E%3Crect fill=%22%232a2a2a%22 width=%22280%22 height=%22200%22/%3E%3Ctext fill=%22%23666%22 x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22%3ENo Image%3C/text%3E%3C/svg%3E'">
+                        <div class="post-info">
+                            <h3 class="post-title">${post.title}</h3>
+                            <p class="post-meta">${new Date(post.date_published).toLocaleDateString()}</p>
+                            <p class="post-excerpt">${post.excerpt.replace(/<[^>]*>/g, '')}</p>
+                        </div>
+                    </div>
+                `).join('');
+
+                renderPagination(data.total, data.page, data.per_page);
+            } catch (error) {
+                console.error('Error loading posts:', error);
+                postsGrid.innerHTML = '<p style="text-align:center;padding:40px;color:#f44336;">Error loading posts</p>';
+            }
+        }
+
+        // Render pagination
+        function renderPagination(total, page, perPage) {
+            const totalPages = Math.ceil(total / perPage);
+            const pagination = document.getElementById('pagination');
+            
+            pagination.innerHTML = `
+                <button onclick="changePage(${page - 1})" ${page <= 1 ? 'disabled' : ''}>Previous</button>
+                <span style="padding:10px;">Page ${page} of ${totalPages}</span>
+                <button onclick="changePage(${page + 1})" ${page >= totalPages ? 'disabled' : ''}>Next</button>
+            `;
+        }
+
+        // Change page
+        function changePage(newPage) {
+            if (newPage >= 1) {
+                currentPage = newPage;
+                loadPosts();
+            }
+        }
+
+        // Search games
+        function searchGames() {
+            currentSearch = document.getElementById('searchInput').value;
+            currentPage = 1;
+            loadPosts();
+        }
+
+        // Refresh data
+        async function refreshData() {
+            const btn = document.querySelector('.refresh-btn');
+            btn.disabled = true;
+            btn.textContent = 'Refreshing...';
+
+            try {
+                await fetch('/api/refresh-data', { method: 'POST' });
+                loadPosts();
+                loadCategories();
+                alert('Data refreshed successfully!');
+            } catch (error) {
+                alert('Error refreshing data: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Refresh Data';
+            }
+        }
+
+        // Open detail panel
+        async function openDetail(postId) {
+            const panel = document.getElementById('detailPanel');
+            const content = document.getElementById('detailContent');
+            
+            panel.classList.add('active');
+            content.innerHTML = '<div class="spinner"></div>';
+
+            try {
+                const response = await fetch(`/api/post/${postId}`);
+                const post = await response.json();
+
+                document.getElementById('detailTitle').textContent = post.title;
+                
+                content.innerHTML = `
+                    ${post.featured_image ? `<img class="detail-image" src="${post.featured_image}" alt="${post.title}">` : ''}
+                    <div class="detail-body">${post.content}</div>
+                    
+                    <div class="download-section">
+                        <h3>Download</h3>
+                        ${post.has_downloads 
+                            ? `<button class="download-btn" id="downloadBtn" onclick="startDownload(${postId})">
+                                   Download All Files (${post.download_links?.length || 0} parts)
+                               </button>`
+                            : `<button class="download-btn" disabled>Download Not Available</button>`
+                        }
+                        <div class="download-status" id="downloadStatus" style="display:none;"></div>
+                    </div>
+                `;
+
+                // Check for existing download status
+                checkDownloadStatus(postId);
+            } catch (error) {
+                console.error('Error loading post details:', error);
+                content.innerHTML = '<p style="color:#f44336;">Error loading details</p>';
+            }
+        }
+
+        // Close detail panel
+        function closeDetail() {
+            document.getElementById('detailPanel').classList.remove('active');
+        }
+
+        // Start download
+        async function startDownload(postId) {
+            const btn = document.getElementById('downloadBtn');
+            btn.disabled = true;
+            btn.textContent = 'Starting Download...';
+
+            try {
+                const response = await fetch(`/api/post/${postId}/download`, { method: 'POST' });
+                const data = await response.json();
+
+                if (response.ok) {
+                    btn.textContent = 'Download in Progress...';
+                    checkDownloadStatus(postId);
+                } else {
+                    btn.disabled = false;
+                    btn.textContent = 'Download Failed - Try Again';
+                }
+            } catch (error) {
+                btn.disabled = false;
+                btn.textContent = 'Download Failed - Try Again';
+                alert('Error starting download: ' + error.message);
+            }
+        }
+
+        // Check download status
+        async function checkDownloadStatus(postId) {
+            try {
+                const response = await fetch(`/api/post/${postId}/download-status`);
+                const data = await response.json();
+
+                const statusDiv = document.getElementById('downloadStatus');
+                if (!statusDiv) return;
+
+                if (data.job_status) {
+                    statusDiv.style.display = 'block';
+                    const progress = data.job_status.total_links > 0 
+                        ? Math.round((data.job_status.completed_links / data.job_status.total_links) * 100) 
+                        : 0;
+
+                    statusDiv.innerHTML = `
+                        <div><strong>Status:</strong> ${data.job_status.status}</div>
+                        <div><strong>Progress:</strong> ${data.job_status.completed_links}/${data.job_status.total_links}</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${progress}%"></div>
+                        </div>
+                        <div class="file-list" id="fileList"></div>
+                    `;
+
+                    // Load file list
+                    loadFileList(postId);
+
+                    // Continue checking if not completed
+                    if (data.job_status.status !== 'completed') {
+                        setTimeout(() => checkDownloadStatus(postId), 2000);
+                    } else {
+                        const btn = document.getElementById('downloadBtn');
+                        if (btn) {
+                            btn.textContent = 'Download Complete';
+                        }
+                    }
+                } else if (Object.keys(data.link_statuses).length > 0) {
+                    statusDiv.style.display = 'block';
+                    statusDiv.innerHTML = `
+                        <div><strong>Files Status:</strong></div>
+                        ${Object.entries(data.link_statuses).map(([status, count]) => 
+                            `<div>${status}: ${count}</div>`
+                        ).join('')}
+                        <div class="file-list" id="fileList"></div>
+                    `;
+                    loadFileList(postId);
+                }
+            } catch (error) {
+                console.error('Error checking status:', error);
+            }
+        }
+
+        // Load file list
+        async function loadFileList(postId) {
+            try {
+                const response = await fetch(`/api/post/${postId}/download-status`);
+                const data = await response.json();
+                
+                const fileList = document.getElementById('fileList');
+                if (!fileList) return;
+
+                // Get detailed file info
+                const statusResponse = await fetch(`/api/post/${postId}/download-status`);
+                const statusData = await statusResponse.json();
+                
+                // We need to fetch individual link statuses
+                // For now, show summary
+            } catch (error) {
+                console.error('Error loading file list:', error);
+            }
+        }
+
+        // Search on Enter key
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') searchGames();
+        });
+
+        // Initialize
+        loadCategories();
+        loadPosts();
+    </script>
+</body>
+</html>
