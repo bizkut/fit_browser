@@ -1,0 +1,32 @@
+```
+# Logs and temp files
+*.log
+*.tmp
+*.swp
+
+# Database
+*.db
+
+# Dependencies
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+coverage/
+htmlcov/
+
+# Environment
+.env
+.env.local
+*.env.*
+
+# Editors
+.vscode/
+.idea/
+
+# System
+.DS_Store
+Thumbs.db
+```
